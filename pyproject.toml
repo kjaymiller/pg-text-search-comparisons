@@ -1,0 +1,15 @@
+[project]
+name = "text-search-projects"
+version = "0.1.0"
+description = "PostgreSQL text search methods exploration with semantic search using embeddings"
+requires-python = ">=3.10"
+dependencies = [
+    "psycopg[binary]",
+    "ollama>=0.1.0",
+    "typer>=0.9.0",
+    "marimo>=0.10.12",
+]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
