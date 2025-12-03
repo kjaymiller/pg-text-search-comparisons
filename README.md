@@ -89,34 +89,41 @@ This will:
 
 ### 4. Explore Text Search Methods
 
-#### Using the Interactive Marimo Notebook
+Each search method has its own section. Check out the relevant SQL examples and run them:
 
+#### iLIKE Search
 ```bash
-uv run marimo edit sql_examples.py
+psql $DATABASE_URL -c "SELECT show_name FROM tv_shows WHERE show_name ILIKE '%Doctor%' LIMIT 5;"
 ```
 
-This opens an interactive notebook where you can:
-- Run SQL queries directly
-- Set up extensions and indexes
-- Experiment with different search methods
-- See results in real-time
-
-#### Using the Vector Search CLI
-
-The vector search script provides a command-line interface for generating embeddings and searching:
-
+#### TSQuery/TSVector Full-Text Search
 ```bash
-# Generate embeddings for all TV shows
-uv run vector_search.py generate
+psql $DATABASE_URL -c "CREATE EXTENSION IF NOT EXISTS pg_trgm; ALTER TABLE tv_shows ADD COLUMN IF NOT EXISTS search_vector tsvector GENERATED ALWAYS AS (to_tsvector('english', coalesce(show_name, '') || ' ' || coalesce(description, ''))) STORED; CREATE INDEX IF NOT EXISTS search_idx ON tv_shows USING GIN(search_vector);"
 
-# Search for similar shows
+psql $DATABASE_URL -c "SELECT show_name FROM tv_shows, to_tsquery('english', 'doctor & time') query WHERE search_vector @@ query ORDER BY ts_rank(search_vector, query) DESC LIMIT 5;"
+```
+
+#### Trigram Search (pg_trgm)
+```bash
+psql $DATABASE_URL -c "CREATE EXTENSION IF NOT EXISTS pg_trgm; SELECT show_name FROM tv_shows WHERE description % 'time travel' LIMIT 5;"
+```
+
+#### Vector Search (pgvector)
+
+Generate embeddings for all TV shows:
+```bash
+uv run vector_search.py generate
+```
+
+Search for similar shows:
+```bash
+# Basic search
 uv run vector_search.py search "time traveling doctor"
 
 # Limit results
 uv run vector_search.py search "medical drama" --limit 10
 
 # Adjust similarity threshold (0.8 to 0.99, default 0.8)
-# Higher values return more results, lower values are more strict
 uv run vector_search.py search "medical drama" --rank 0.95
 ```
 
@@ -133,23 +140,17 @@ uv run vector_search.py search "medical drama" --rank 0.95
 
 ## Setting Up Extensions
 
-The notebook will guide you through setting up each extension. Alternatively, run them manually:
+Extensions are automatically created when you run the search commands. If you need to set them up manually:
 
-### Full-Text Search (TSQuery/TSVector)
-```sql
--- Already set up automatically in the notebook
--- Creates a generated tsvector column and GIN index
-```
+```bash
+# Full-Text Search
+psql $DATABASE_URL -c "ALTER TABLE tv_shows ADD COLUMN IF NOT EXISTS search_vector tsvector;"
 
-### Trigram Search (pg_trgm)
-```sql
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-```
+# Trigram Search
+psql $DATABASE_URL -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
 
-### Vector Search (pgvector)
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
-ALTER TABLE tv_shows ADD COLUMN embedding vector(768);
+# Vector Search
+psql $DATABASE_URL -c "CREATE EXTENSION IF NOT EXISTS vector; ALTER TABLE tv_shows ADD COLUMN IF NOT EXISTS embedding vector(768);"
 ```
 
 ## Search Comparison

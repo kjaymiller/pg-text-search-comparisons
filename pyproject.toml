@@ -10,6 +10,9 @@ dependencies = [
     "marimo>=0.10.12",
 ]
 
+[tool.setuptools]
+py-modules = ["sql_examples", "vector_search"]
+
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
