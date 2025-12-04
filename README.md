@@ -2,6 +2,8 @@
 
 A comprehensive guide and interactive notebook exploring different text search techniques in PostgreSQL, using a TV show database as an example dataset.
 
+Blog Post: <https://aiven.io/blog/different-ways-to-search-text-in-postgresql>
+
 This project demonstrates four main text search approaches:
 - **iLIKE** - Case-insensitive pattern matching
 - **TSQuery/TSVector** - Full-text search with stemming and stop-word removal
